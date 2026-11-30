@@ -15,6 +15,7 @@ object Repo {
 
     val taskers = mutableStateListOf<Tasker>()
     val bookings = mutableStateListOf<Booking>()
+    val tasks = mutableStateListOf<TaskPost>()
 
     var userName by mutableStateOf("")
         private set
@@ -45,6 +46,19 @@ object Repo {
                 for (i in 0 until a.length()) bookings.add(bookingFrom(a.getJSONObject(i)))
             } catch (e: Exception) {
                 bookings.clear()
+            }
+        }
+
+        val tkj = p.getString("tasks", null)
+        if (tkj == null) {
+            tasks.addAll(SeedTasks.tasks)
+        } else {
+            try {
+                val a = JSONArray(tkj)
+                for (i in 0 until a.length()) tasks.add(taskFrom(a.getJSONObject(i)))
+            } catch (e: Exception) {
+                tasks.clear()
+                tasks.addAll(SeedTasks.tasks)
             }
         }
     }
@@ -113,6 +127,60 @@ object Repo {
         taskers.clear()
         taskers.addAll(Seed.taskers)
         bookings.clear()
+        tasks.clear()
+        tasks.addAll(SeedTasks.tasks)
+        save()
+    }
+
+    // ----- Task board -----
+
+    fun task(id: String): TaskPost? = tasks.find { it.id == id }
+
+    fun postTask(title: String, categoryId: String, description: String, budget: Int, area: String, day: String, phone: String): TaskPost {
+        val now = System.currentTimeMillis()
+        // Demo: taskers in this category respond with offers straight away. Replace with real offers from a backend.
+        val demoOffers = taskers.filter { it.categoryId == categoryId && !it.isUser }.take(2).mapIndexed { i, t ->
+            val price = if (i == 0) budget else (budget * 0.9).toInt().coerceAtLeast(1)
+            Offer(t.name, t.phone, price, if (i == 0) "I can do this ${day.lowercase()}. I have done many jobs like this." else "Available, and I can give you a good price.")
+        }
+        val t = TaskPost(
+            id = "t$now", title = title, categoryId = categoryId, description = description, budget = budget,
+            area = area, day = day, postedBy = userName.ifBlank { "You" }, phone = phone, status = "Open",
+            offers = demoOffers, createdAt = now, mine = true,
+        )
+        tasks.add(0, t)
+        save()
+        return t
+    }
+
+    fun makeOffer(taskId: String, price: Int, message: String, phone: String) {
+        val i = tasks.indexOfFirst { it.id == taskId }
+        if (i < 0) return
+        val t = tasks[i]
+        val offer = Offer(userName.ifBlank { "You" }, phone, price, message.ifBlank { "I can do this job." }, mine = true)
+        tasks[i] = t.copy(offers = t.offers.filter { !it.mine } + offer)
+        save()
+    }
+
+    fun acceptOffer(taskId: String, offerIndex: Int) {
+        val i = tasks.indexOfFirst { it.id == taskId }
+        if (i < 0) return
+        val t = tasks[i]
+        val o = t.offers.getOrNull(offerIndex) ?: return
+        tasks[i] = t.copy(status = "Assigned", assignedTo = o.name, budget = o.price)
+        save()
+    }
+
+    fun setTaskStatus(taskId: String, status: String) {
+        val i = tasks.indexOfFirst { it.id == taskId }
+        if (i >= 0) {
+            tasks[i] = tasks[i].copy(status = status)
+            save()
+        }
+    }
+
+    fun deleteTask(taskId: String) {
+        tasks.removeAll { it.id == taskId }
         save()
     }
 
@@ -121,7 +189,10 @@ object Repo {
         taskers.forEach { ta.put(it.toJson()) }
         val ba = JSONArray()
         bookings.forEach { ba.put(it.toJson()) }
-        prefs?.edit()?.putString("taskers", ta.toString())?.putString("bookings", ba.toString())?.apply()
+        val ka = JSONArray()
+        tasks.forEach { ka.put(it.toJson()) }
+        prefs?.edit()?.putString("taskers", ta.toString())?.putString("bookings", ba.toString())
+            ?.putString("tasks", ka.toString())?.apply()
     }
 
     private fun Tasker.toJson(): JSONObject {
@@ -160,4 +231,31 @@ object Repo {
         payment = o.getString("payment"), total = o.getInt("total"), status = o.getString("status"),
         createdAt = o.getLong("createdAt"), rated = o.optBoolean("rated", false),
     )
+
+    private fun TaskPost.toJson(): JSONObject {
+        val oa = JSONArray()
+        offers.forEach {
+            oa.put(JSONObject().put("n", it.name).put("p", it.phone).put("price", it.price).put("m", it.message).put("mine", it.mine))
+        }
+        return JSONObject()
+            .put("id", id).put("title", title).put("cat", categoryId).put("desc", description).put("budget", budget)
+            .put("area", area).put("day", day).put("by", postedBy).put("phone", phone).put("status", status)
+            .put("offers", oa).put("assigned", assignedTo ?: "").put("createdAt", createdAt).put("mine", mine)
+    }
+
+    private fun taskFrom(o: JSONObject): TaskPost {
+        val oa = o.optJSONArray("offers") ?: JSONArray()
+        val offers = (0 until oa.length()).map {
+            val x = oa.getJSONObject(it)
+            Offer(x.getString("n"), x.getString("p"), x.getInt("price"), x.getString("m"), x.optBoolean("mine", false))
+        }
+        return TaskPost(
+            id = o.getString("id"), title = o.getString("title"), categoryId = o.getString("cat"),
+            description = o.getString("desc"), budget = o.getInt("budget"), area = o.getString("area"),
+            day = o.getString("day"), postedBy = o.getString("by"), phone = o.getString("phone"),
+            status = o.getString("status"), offers = offers,
+            assignedTo = o.optString("assigned", "").ifBlank { null },
+            createdAt = o.optLong("createdAt", 0L), mine = o.optBoolean("mine", false),
+        )
+    }
 }

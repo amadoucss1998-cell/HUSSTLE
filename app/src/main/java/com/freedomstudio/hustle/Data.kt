@@ -107,3 +107,43 @@ object Seed {
             r("Josephine D.", 4, "Quick delivery.")),
     )
 }
+
+data class Offer(val name: String, val phone: String, val price: Int, val message: String, val mine: Boolean = false)
+
+data class TaskPost(
+    val id: String,
+    val title: String,
+    val categoryId: String,
+    val description: String,
+    val budget: Int,
+    val area: String,
+    val day: String,
+    val postedBy: String,
+    val phone: String,
+    val status: String, // Open, Assigned, Done
+    val offers: List<Offer> = emptyList(),
+    val assignedTo: String? = null,
+    val createdAt: Long = 0L,
+    val mine: Boolean = false,
+)
+
+object SeedTasks {
+    private fun o(name: String, n: Int, price: Int, msg: String) = Offer(name, String.format("0880%06d", n), price, msg)
+
+    val tasks = listOf(
+        TaskPost("t1", "Fix leaking bathroom pipe", "plumbing", "Water is dripping from the pipe under the bathroom sink. Need it fixed today.",
+            15, "Sinkor", "Today", "Musu K.", "0880000101", "Open",
+            listOf(o("Moses Toe", 2, 14, "I can come in 1 hour with my tools."))),
+        TaskPost("t2", "Deep clean 2-bedroom apartment", "cleaning", "Moving out this weekend. Need full cleaning: floors, kitchen, bathroom, windows.",
+            30, "Congo Town", "This weekend", "David S.", "0880000102", "Open"),
+        TaskPost("t3", "Install 3 ceiling fans", "electrical", "Fans already bought. Need someone to mount and wire them safely.",
+            25, "Paynesville", "Tomorrow", "Grace N.", "0880000103", "Open",
+            listOf(o("Abraham Kromah", 4, 25, "Done this many times, 2 hours max."))),
+        TaskPost("t4", "Pick up documents from Broad Street", "errands", "Collect an envelope from an office on Broad Street and bring it to Old Road.",
+            5, "Old Road", "Today", "Peter M.", "0880000104", "Open"),
+        TaskPost("t5", "Paint the front gate and fence", "painting", "Metal gate and about 20m of fence. I will buy the paint.",
+            40, "ELWA", "Next week", "Ruth G.", "0880000105", "Open"),
+        TaskPost("t6", "Service my generator", "generator", "Tiger 3.5kVA generator, won't start properly. Needs servicing.",
+            20, "Gardnersville", "Tomorrow", "Isaac W.", "0880000106", "Open"),
+    )
+}

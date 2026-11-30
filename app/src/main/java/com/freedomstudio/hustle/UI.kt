@@ -36,6 +36,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
@@ -44,6 +45,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -115,6 +117,9 @@ sealed interface Screen {
     data class TaskerProfile(val taskerId: String) : Screen
     data class BookTasker(val taskerId: String) : Screen
     data class BookingDone(val bookingId: String) : Screen
+    data object PostTask : Screen
+    data class TaskPosted(val taskId: String) : Screen
+    data class TaskDetail(val taskId: String) : Screen
 }
 
 @Composable
@@ -123,6 +128,10 @@ fun App() {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val push: (Screen) -> Unit = { stack.add(it) }
     val pop: () -> Unit = { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
+    val replaceTop: (Screen) -> Unit = { next ->
+        stack.removeAt(stack.lastIndex)
+        stack.add(next)
+    }
     val goTab: (Int) -> Unit = { t ->
         while (stack.size > 1) stack.removeAt(stack.lastIndex)
         tab = t
@@ -141,7 +150,10 @@ fun App() {
                 stack.removeAt(stack.lastIndex)
                 stack.add(Screen.BookingDone(id))
             }
-            is Screen.BookingDone -> BookingDoneScreen(s.bookingId, onBookings = { goTab(1) }, onHome = { goTab(0) })
+            is Screen.BookingDone -> BookingDoneScreen(s.bookingId, onBookings = { goTab(2) }, onHome = { goTab(0) })
+            Screen.PostTask -> PostTaskScreen(pop) { id -> replaceTop(Screen.TaskPosted(id)) }
+            is Screen.TaskPosted -> TaskPostedScreen(s.taskId, onView = { replaceTop(Screen.TaskDetail(s.taskId)) }, onBoard = { goTab(1) })
+            is Screen.TaskDetail -> TaskDetailScreen(s.taskId, pop)
         }
     }
 }
@@ -150,6 +162,7 @@ fun App() {
 fun TabsScreen(tab: Int, onTab: (Int) -> Unit, push: (Screen) -> Unit) {
     val tabs = listOf(
         "Home" to Icons.Filled.Home,
+        "Tasks" to Icons.Filled.Edit,
         "Bookings" to Icons.Filled.DateRange,
         "Earn" to Icons.Filled.Build,
         "Account" to Icons.Filled.Person,
@@ -163,7 +176,7 @@ fun TabsScreen(tab: Int, onTab: (Int) -> Unit, push: (Screen) -> Unit) {
                         selected = tab == i,
                         onClick = { onTab(i) },
                         icon = { Icon(icon, contentDescription = label) },
-                        label = { Text(label) },
+                        label = { Text(label, maxLines = 1) },
                     )
                 }
             }
@@ -172,8 +185,9 @@ fun TabsScreen(tab: Int, onTab: (Int) -> Unit, push: (Screen) -> Unit) {
         Box(Modifier.padding(pad).fillMaxSize()) {
             when (tab) {
                 0 -> HomeTab(push)
-                1 -> BookingsTab(push, onFind = { onTab(0) })
-                2 -> EarnTab(push)
+                1 -> TasksTab(push)
+                2 -> BookingsTab(push, onFind = { onTab(0) })
+                3 -> EarnTab(push)
                 else -> AccountTab()
             }
         }
@@ -190,7 +204,7 @@ fun HomeTab(push: (Screen) -> Unit) {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { HomeHeader() }
+        item { HomeHeader(onPost = { push(Screen.PostTask) }) }
         item {
             OutlinedTextField(
                 value = query,
@@ -230,7 +244,7 @@ fun HomeTab(push: (Screen) -> Unit) {
 }
 
 @Composable
-fun HomeHeader() {
+fun HomeHeader(onPost: () -> Unit) {
     val first = Repo.userName.trim().substringBefore(' ')
     Column(
         Modifier
@@ -246,17 +260,22 @@ fun HomeHeader() {
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            "Get trusted local help in Monrovia",
+            "Get help or earn money in Monrovia",
             color = Color.White,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Verified plumbers, electricians, cleaners and more, booked in minutes.",
+            "Book a verified tasker, or post a job and get offers.",
             color = Color.White.copy(alpha = 0.85f),
             style = MaterialTheme.typography.bodyMedium,
         )
+        Spacer(Modifier.height(14.dp))
+        Button(
+            onClick = onPost,
+            colors = ButtonDefaults.buttonColors(containerColor = Amber, contentColor = Color(0xFF1F1300)),
+        ) { Text("📣  Post a task", fontWeight = FontWeight.Bold) }
     }
 }
 
@@ -618,14 +637,14 @@ fun BookingCard(b: Booking, onOpen: () -> Unit, onRate: () -> Unit) {
 }
 
 @Composable
-fun StatusPill(status: String) {
+fun StatusPill(status: String, label: String = status) {
     val (fg, bg) = when (status) {
         "Confirmed" -> Green to Color(0xFFD7F2E3)
         "Completed" -> Color(0xFF1E40AF) to Color(0xFFDBEAFE)
         else -> Color(0xFF991B1B) to Color(0xFFFEE2E2)
     }
     Text(
-        status,
+        label,
         color = fg,
         style = MaterialTheme.typography.labelMedium,
         modifier = Modifier.clip(RoundedCornerShape(50)).background(bg).padding(horizontal = 10.dp, vertical = 4.dp),
