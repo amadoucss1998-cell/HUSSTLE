@@ -8,8 +8,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Repo.init(applicationContext)
+        val ink = android.graphics.Color.parseColor("#09090F")
         @Suppress("DEPRECATION")
-        window.statusBarColor = android.graphics.Color.parseColor("#075234")
+        window.statusBarColor = ink
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = ink
         setContent {
             HustleTheme { App() }
         }

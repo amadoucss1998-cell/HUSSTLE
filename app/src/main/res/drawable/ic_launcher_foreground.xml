@@ -1,10 +1,16 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- house -->
-    <path android:fillColor="#FFFFFF" android:pathData="M54,30 L28,52 L35,52 L35,78 L73,78 L73,52 L80,52 Z" />
-    <!-- door -->
-    <path android:fillColor="#0B7A4B" android:pathData="M48,62 L60,62 L60,78 L48,78 Z" />
-    <!-- amber roof accent -->
-    <path android:fillColor="#FFB300" android:pathData="M54,30 L28,52 L33,52 L54,34.5 L75,52 L80,52 Z" />
+    <!-- Five-point "lone star" with the sunset gradient -->
+    <path android:pathData="M54,27 L60.6,46.4 L81,46.6 L64.6,58.7 L70.7,78.3 L54,66.4 L37.3,78.3 L43.4,58.7 L27,46.6 L47.4,46.4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear"
+                android:startX="27" android:startY="27" android:endX="81" android:endY="81">
+                <item android:offset="0" android:color="#FF8B5CF6" />
+                <item android:offset="0.5" android:color="#FFEC4899" />
+                <item android:offset="1" android:color="#FFF59E0B" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

@@ -4,23 +4,38 @@ data class Category(val id: String, val name: String, val emoji: String, val col
 
 data class Review(val author: String, val rating: Int, val text: String)
 
+/** A person who signs in to the app. role = "client" (gives tasks) or "tasker" (does tasks). */
+data class User(
+    val id: String,
+    val name: String,
+    val phone: String,
+    val pinHash: String,
+    val role: String,
+    val taskerId: String? = null,
+    val photo: String? = null,
+    val createdAt: Long = 0L,
+)
+
 data class Tasker(
     val id: String,
     val name: String,
     val categoryId: String,
     val area: String,
-    val rate: Int,
+    val rate: Int, // USD per hour
     val rating: Double,
     val jobs: Int,
     val bio: String,
     val phone: String,
     val reviews: List<Review> = emptyList(),
     val verified: Boolean = true,
-    val isUser: Boolean = false,
+    val userId: String? = null,
+    val photo: String? = null,
 )
 
 data class Booking(
     val id: String,
+    val clientId: String,
+    val clientName: String,
     val taskerId: String,
     val taskerName: String,
     val categoryId: String,
@@ -30,26 +45,56 @@ data class Booking(
     val hours: Int,
     val address: String,
     val payment: String,
-    val total: Int,
-    val status: String,
+    val total: Int, // USD
+    val status: String, // Confirmed, Completed, Cancelled
     val createdAt: Long,
     val rated: Boolean = false,
 )
 
+data class Offer(
+    val userId: String,
+    val name: String,
+    val phone: String,
+    val price: Int, // USD
+    val message: String,
+)
+
+data class TaskPost(
+    val id: String,
+    val ownerId: String, // user id, or "seed" for demo tasks
+    val title: String,
+    val categoryId: String,
+    val description: String,
+    val budget: Int, // USD
+    val area: String,
+    val day: String,
+    val postedBy: String,
+    val phone: String,
+    val status: String, // Open, Assigned, Done
+    val urgent: Boolean = false,
+    val offers: List<Offer> = emptyList(),
+    val assignedUserId: String? = null,
+    val assignedName: String? = null,
+    val photos: List<String> = emptyList(),
+    val createdAt: Long = 0L,
+)
+
+data class Earning(val id: String, val userId: String, val title: String, val amount: Int, val at: Long)
+
 object Seed {
     val categories = listOf(
-        Category("plumbing", "Plumbing", "🔧", 0xFF1E88E5),
-        Category("electrical", "Electrical", "💡", 0xFFF9A825),
-        Category("cleaning", "Cleaning", "🧹", 0xFF43A047),
-        Category("carpentry", "Carpentry", "🪚", 0xFF8D6E63),
-        Category("painting", "Painting", "🎨", 0xFFE53935),
-        Category("ac", "AC Repair", "❄️", 0xFF00ACC1),
-        Category("generator", "Generator", "⚙️", 0xFF546E7A),
-        Category("moving", "Moving", "🚚", 0xFF6D4C41),
-        Category("masonry", "Masonry & Tiles", "🧱", 0xFFD84315),
-        Category("appliance", "Appliances", "🔌", 0xFF5E35B1),
-        Category("phone", "Phone & Laptop", "📱", 0xFF3949AB),
-        Category("errands", "Errands", "🛵", 0xFF00897B),
+        Category("plumbing", "Plumbing", "🔧", 0xFF3B82F6),
+        Category("electrical", "Electrical", "💡", 0xFFF59E0B),
+        Category("cleaning", "Cleaning", "🧹", 0xFF10B981),
+        Category("carpentry", "Carpentry", "🪚", 0xFFB45309),
+        Category("painting", "Painting", "🎨", 0xFFEC4899),
+        Category("ac", "AC Repair", "❄️", 0xFF06B6D4),
+        Category("generator", "Generator", "⚙️", 0xFF64748B),
+        Category("moving", "Moving", "🚚", 0xFFF97316),
+        Category("masonry", "Masonry", "🧱", 0xFFEF4444),
+        Category("appliance", "Appliances", "🔌", 0xFF8B5CF6),
+        Category("phone", "Phone & PC", "📱", 0xFF6366F1),
+        Category("errands", "Errands", "🛵", 0xFF14B8A6),
     )
 
     val areas = listOf(
@@ -106,44 +151,27 @@ object Seed {
         tk(20, "Grace Nyemah", "errands", "Paynesville", 3, 4.6, 120, "Motorbike delivery of documents and small packages.",
             r("Josephine D.", 4, "Quick delivery.")),
     )
-}
 
-data class Offer(val name: String, val phone: String, val price: Int, val message: String, val mine: Boolean = false)
-
-data class TaskPost(
-    val id: String,
-    val title: String,
-    val categoryId: String,
-    val description: String,
-    val budget: Int,
-    val area: String,
-    val day: String,
-    val postedBy: String,
-    val phone: String,
-    val status: String, // Open, Assigned, Done
-    val offers: List<Offer> = emptyList(),
-    val assignedTo: String? = null,
-    val createdAt: Long = 0L,
-    val mine: Boolean = false,
-)
-
-object SeedTasks {
-    private fun o(name: String, n: Int, price: Int, msg: String) = Offer(name, String.format("0880%06d", n), price, msg)
+    private fun o(n: Int, name: String, price: Int, msg: String) = Offer("seed_s$n", name, String.format("0770%06d", n), price, msg)
 
     val tasks = listOf(
-        TaskPost("t1", "Fix leaking bathroom pipe", "plumbing", "Water is dripping from the pipe under the bathroom sink. Need it fixed today.",
-            15, "Sinkor", "Today", "Musu K.", "0880000101", "Open",
-            listOf(o("Moses Toe", 2, 14, "I can come in 1 hour with my tools."))),
-        TaskPost("t2", "Deep clean 2-bedroom apartment", "cleaning", "Moving out this weekend. Need full cleaning: floors, kitchen, bathroom, windows.",
+        TaskPost("t1", "seed", "Fix leaking bathroom pipe", "plumbing", "Water is dripping from the pipe under the bathroom sink. Need it fixed today.",
+            15, "Sinkor", "Today", "Musu K.", "0880000101", "Open", urgent = true,
+            offers = listOf(o(2, "Moses Toe", 14, "I can come in 1 hour with my tools."))),
+        TaskPost("t2", "seed", "Deep clean 2-bedroom apartment", "cleaning", "Moving out this weekend. Need full cleaning: floors, kitchen, bathroom, windows.",
             30, "Congo Town", "This weekend", "David S.", "0880000102", "Open"),
-        TaskPost("t3", "Install 3 ceiling fans", "electrical", "Fans already bought. Need someone to mount and wire them safely.",
+        TaskPost("t3", "seed", "Install 3 ceiling fans", "electrical", "Fans already bought. Need someone to mount and wire them safely.",
             25, "Paynesville", "Tomorrow", "Grace N.", "0880000103", "Open",
-            listOf(o("Abraham Kromah", 4, 25, "Done this many times, 2 hours max."))),
-        TaskPost("t4", "Pick up documents from Broad Street", "errands", "Collect an envelope from an office on Broad Street and bring it to Old Road.",
-            5, "Old Road", "Today", "Peter M.", "0880000104", "Open"),
-        TaskPost("t5", "Paint the front gate and fence", "painting", "Metal gate and about 20m of fence. I will buy the paint.",
+            offers = listOf(o(4, "Abraham Kromah", 25, "Done this many times, 2 hours max."))),
+        TaskPost("t4", "seed", "Pick up documents from Broad Street", "errands", "Collect an envelope from an office on Broad Street and bring it to Old Road.",
+            5, "Old Road", "Today", "Peter M.", "0880000104", "Open", urgent = true),
+        TaskPost("t5", "seed", "Paint the front gate and fence", "painting", "Metal gate and about 20m of fence. I will buy the paint.",
             40, "ELWA", "Next week", "Ruth G.", "0880000105", "Open"),
-        TaskPost("t6", "Service my generator", "generator", "Tiger 3.5kVA generator, won't start properly. Needs servicing.",
+        TaskPost("t6", "seed", "Service my generator", "generator", "Tiger 3.5kVA generator, won't start properly. Needs servicing.",
             20, "Gardnersville", "Tomorrow", "Isaac W.", "0880000106", "Open"),
+        TaskPost("t7", "seed", "AC not cooling in bedroom", "ac", "Split unit blows warm air. Probably needs gas or cleaning.",
+            25, "Sinkor", "Today", "Comfort G.", "0880000107", "Open", urgent = true),
+        TaskPost("t8", "seed", "Move furniture to new house", "moving", "Bed, fridge, sofa and boxes from Duala to Brewerville. Need truck.",
+            60, "Duala", "This weekend", "Korto S.", "0880000108", "Open"),
     )
 }

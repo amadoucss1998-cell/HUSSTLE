@@ -7,15 +7,14 @@ movers, errands and more).
 Native Android: Kotlin + Jetpack Compose (Material 3). Min Android 8.0.
 
 ## Features
-- Task board: post a task with a budget, receive offers, accept one, mark it done
-- Earn from the board: browse open tasks by category and send an offer with your price
-- Home with 12 service categories, search (by service, name or area) and top-rated taskers
-- Tasker profiles with rating, jobs done, hourly rate, reviews, Call and WhatsApp buttons
-- Booking flow: task description, day, time slot, hours, address, payment (Cash / Orange Money / MTN MoMo)
-- My Bookings: Active / Completed / Cancelled, mark job done, rate and review
-- Earn tab: anyone can sign up as a tasker and appear in listings
-- Account: name, stats, reset demo data
-- Data is stored on the device (demo taskers included). No backend yet.
+- **Sign up / log in** with phone number + 4-digit PIN, and choose a role: **"I need help"** (client) or **"I want to earn"** (hustler). Switch roles anytime in Account.
+- **Profile photos** and **task photos** using the Android photo picker (no permissions needed)
+- **Client:** home with a three.js 3D hero, bento service grid, top hustlers carousel, search, book a hustler, post a task (with photos, budget, "Need it NOW" urgent flag), compare and accept offers, rate hustlers
+- **Hustler:** job feed with urgent jobs carousel, send offers, "My jobs" (offers / won / done), mark jobs complete and get paid
+- **Earnings dashboard:** animated total, weekly bar chart, Hustle Score ring, levels (Rookie → Rising Star → Pro → Legend) and badges
+- **L$ / US$ switch** with an editable exchange rate
+- Design: dark theme, violet → pink → amber gradients, Plus Jakarta Sans font, animated splash, onboarding pager, sliding screen transitions, floating animated nav bar, stagger-in lists, bouncy buttons, confetti
+- Data is stored on the device (demo jobs and hustlers included). Sample posters accept your offers after a few seconds so you can try the earning flow.
 
 ## Getting the APK
 Every push to `main` builds the APK on GitHub Actions:
@@ -33,6 +32,10 @@ Open the folder in Android Studio and press Run, or with Gradle 8.9+ and the And
 ```
 ./gradlew assembleRelease
 ```
+
+## Credits
+- 3D: [three.js](https://threejs.org) r158 (MIT), bundled in `app/src/main/assets`
+- Font: Plus Jakarta Sans (SIL Open Font License)
 
 ## Next steps
 - Backend (Firebase or Supabase) for real accounts, live bookings and tasker approval
