@@ -67,7 +67,7 @@ object Repo {
     fun tasker(id: String): Tasker? = taskers.find { it.id == id }
     fun booking(id: String): Booking? = bookings.find { it.id == id }
 
-    fun setUserName(name: String) {
+    fun updateUserName(name: String) {
         userName = name
         prefs?.edit()?.putString("user_name", name)?.apply()
     }

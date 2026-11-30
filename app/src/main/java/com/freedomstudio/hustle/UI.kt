@@ -757,7 +757,7 @@ fun EarnTab(push: (Screen) -> Unit) {
             enabled = valid,
             onClick = {
                 val t = Repo.addTasker(name.trim(), phone.trim(), cat, area, rate.toInt(), bio.trim())
-                if (Repo.userName.isBlank()) Repo.setUserName(name.trim())
+                if (Repo.userName.isBlank()) Repo.updateUserName(name.trim())
                 phone = ""
                 rate = ""
                 bio = ""
@@ -793,7 +793,7 @@ fun AccountTab() {
             value = name,
             onValueChange = {
                 name = it
-                Repo.setUserName(it)
+                Repo.updateUserName(it)
             },
             label = { Text("Your name") },
             modifier = Modifier.fillMaxWidth(),
