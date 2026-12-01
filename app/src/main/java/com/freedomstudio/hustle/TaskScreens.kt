@@ -296,8 +296,12 @@ fun TaskDetailScreen(taskId: String, nav: Nav) {
                 if (!mine) {
                     item {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            GhostButton("📞  Call poster", Modifier.weight(1f)) { openDial(ctx, t.phone) }
-                            GhostButton("💬  WhatsApp", Modifier.weight(1f)) { openWhatsApp(ctx, t.phone) }
+                            GhostButton("💬  Chat with ${t.postedBy.substringBefore(' ')}", Modifier.weight(1f)) {
+                                val other = if (t.ownerId == "seed") "poster_${t.id}" else t.ownerId
+                                val id = Repo.openChat(other, t.postedBy, t.phone, t.title)
+                                nav.push(Screen.Chat(id))
+                            }
+                            GhostButton("📞", Modifier.width(56.dp)) { openDial(ctx, t.phone) }
                         }
                     }
                 }
@@ -316,7 +320,10 @@ fun TaskDetailScreen(taskId: String, nav: Nav) {
                                 Toast.makeText(ctx, "${o.name} is hired! Call or WhatsApp to agree the details.", Toast.LENGTH_LONG).show()
                             },
                             onCall = if (mine) ({ openDial(ctx, o.phone) }) else null,
-                            onChat = if (mine) ({ openWhatsApp(ctx, o.phone) }) else null,
+                            onChat = if (mine) ({
+                                val id = Repo.openChat(o.userId, o.name, o.phone, t.title)
+                                nav.push(Screen.Chat(id))
+                            }) else null,
                         )
                     }
                 }

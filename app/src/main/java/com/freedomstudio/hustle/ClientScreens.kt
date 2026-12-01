@@ -101,7 +101,7 @@ fun ClientHome(nav: Nav, onTab: (Int) -> Unit) {
         } else {
             item { SectionHeader("Popular services") }
             item { CategoryBento(nav) }
-            item { SectionHeader("Top hustlers near you", "See all") { onTab(2) } }
+            item { SectionHeader("Top hustlers near you", "See all") { nav.push(Screen.Hustlers) } }
             item {
                 val top = Repo.taskers.filter { it.jobs > 0 && it.userId != Repo.myId }.sortedByDescending { it.rating * 100 + it.jobs / 10.0 }.take(8)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -302,7 +302,7 @@ fun TaskerRowCard(t: Tasker, onClick: () -> Unit) {
 // ======================= Browse =======================
 
 @Composable
-fun HustlersTab(nav: Nav) {
+fun HustlersTab(nav: Nav, showTitle: Boolean = true) {
     var cat by rememberSaveable { mutableStateOf("all") }
     var sort by rememberSaveable { mutableStateOf("Top rated") }
     val base = Repo.taskers.filter { (cat == "all" || it.categoryId == cat) && it.userId != Repo.myId }
@@ -312,13 +312,13 @@ fun HustlersTab(nav: Nav) {
         else -> base.sortedByDescending { it.rating }
     }
     LazyColumn(
-        Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding = PaddingValues(top = 16.dp, bottom = 120.dp),
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = if (showTitle) 16.dp else 0.dp, bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
             Column(Modifier.padding(horizontal = 20.dp)) {
-                Text("Find a hustler", style = MaterialTheme.typography.headlineMedium)
+                if (showTitle) Text("Find a hustler", style = MaterialTheme.typography.headlineMedium)
                 Text("${list.size} available in Monrovia", color = TextMid)
             }
         }
@@ -391,7 +391,10 @@ fun TaskerProfileScreen(taskerId: String, nav: Nav) {
             {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     GhostButton("📞", Modifier.width(60.dp), height = 56.dp) { openDial(ctx, t.phone) }
-                    GhostButton("💬", Modifier.width(60.dp), height = 56.dp) { openWhatsApp(ctx, t.phone) }
+                    GhostButton("💬", Modifier.width(60.dp), height = 56.dp) {
+                        val id = Repo.openChat(t.userId ?: "seed_${t.id}", t.name, t.phone, "${cat.emoji} ${cat.name} enquiry")
+                        nav.push(Screen.Chat(id))
+                    }
                     GradientButton("Book $first · ${Repo.money(t.rate)}/hr", Modifier.weight(1f)) { nav.push(Screen.BookTasker(t.id)) }
                 }
             }
@@ -632,7 +635,11 @@ fun BookingCard(b: Booking, nav: Nav, onRate: () -> Unit) {
             "Confirmed" -> {
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (phone != null) GhostButton("📞", Modifier.width(54.dp), height = 46.dp) { openDial(ctx, phone) }
+                    if (phone != null) GhostButton("💬", Modifier.width(54.dp), height = 46.dp) {
+                        val tk = Repo.tasker(b.taskerId)
+                        val id = Repo.openChat(tk?.userId ?: "seed_${b.taskerId}", b.taskerName, phone, "Booking: ${b.description.take(30)}")
+                        nav.push(Screen.Chat(id))
+                    }
                     GhostButton("Cancel", Modifier.weight(1f), color = Rose, height = 46.dp) { Repo.setBookingStatus(b.id, "Cancelled") }
                     GradientButton("Job done", Modifier.weight(1f), height = 46.dp) { Repo.setBookingStatus(b.id, "Completed") }
                 }

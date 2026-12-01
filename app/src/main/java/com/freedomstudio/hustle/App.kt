@@ -51,6 +51,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
@@ -101,6 +102,8 @@ sealed interface Screen {
     data class TaskPosted(val taskId: String) : Screen
     data class TaskDetail(val taskId: String) : Screen
     data object TaskerSetup : Screen
+    data class Chat(val convId: String) : Screen
+    data object Hustlers : Screen
 }
 
 class Nav(
@@ -567,20 +570,26 @@ fun MainFlow(role: String) {
                 is Screen.TaskPosted -> TaskPostedScreen(screen.taskId, nav)
                 is Screen.TaskDetail -> TaskDetailScreen(screen.taskId, nav)
                 Screen.TaskerSetup -> TaskerSetupScreen(nav)
+                is Screen.Chat -> ChatScreen(screen.convId, nav)
+                Screen.Hustlers -> SubScreen("Find a hustler", nav) { HustlersTab(nav, showTitle = false) }
             }
         }
     }
 }
 
-private data class NavEntry(val label: String, val icon: ImageVector)
+private data class NavEntry(val label: String, val icon: ImageVector, val badge: Int = 0)
 
 @Composable
 fun TabsHost(role: String, tab: Int, onTab: (Int) -> Unit, nav: Nav) {
     val isTasker = role == "tasker"
+    val unread = Repo.totalUnread()
     val entries = if (isTasker) {
-        listOf(NavEntry("Jobs", Icons.Filled.Search), NavEntry("My jobs", Icons.Filled.CheckCircle), NavEntry("Earnings", Icons.Filled.Star), NavEntry("Account", Icons.Filled.Person))
+        listOf(
+            NavEntry("Jobs", Icons.Filled.Search), NavEntry("My jobs", Icons.Filled.CheckCircle),
+            NavEntry("Chats", Icons.Filled.Email, unread), NavEntry("Earnings", Icons.Filled.Star), NavEntry("Account", Icons.Filled.Person),
+        )
     } else {
-        listOf(NavEntry("Home", Icons.Filled.Home), NavEntry("Activity", Icons.Filled.DateRange), NavEntry("Hustlers", Icons.Filled.Search), NavEntry("Account", Icons.Filled.Person))
+        listOf(NavEntry("Home", Icons.Filled.Home), NavEntry("Activity", Icons.Filled.DateRange), NavEntry("Chats", Icons.Filled.Email, unread), NavEntry("Account", Icons.Filled.Person))
     }
     Box(Modifier.fillMaxSize().background(Ink)) {
         AnimatedBackdrop()
@@ -589,14 +598,15 @@ fun TabsHost(role: String, tab: Int, onTab: (Int) -> Unit, nav: Nav) {
                 when (t) {
                     0 -> JobsTab(nav)
                     1 -> MyJobsTab(nav)
-                    2 -> EarningsTab(nav)
+                    2 -> MessagesTab(nav)
+                    3 -> EarningsTab(nav)
                     else -> AccountTab(nav)
                 }
             } else {
                 when (t) {
                     0 -> ClientHome(nav, onTab)
                     1 -> ActivityTab(nav)
-                    2 -> HustlersTab(nav)
+                    2 -> MessagesTab(nav)
                     else -> AccountTab(nav)
                 }
             }
@@ -638,7 +648,15 @@ private fun NavItem(e: NavEntry, selected: Boolean, onClick: () -> Unit) {
             Modifier.size(width = 50.dp, height = 32.dp).clip(RoundedCornerShape(12.dp))
                 .background(Brush.linearGradient(listOf(LibBlue.copy(alpha = 0.9f * bg), LibRed.copy(alpha = 0.9f * bg)))),
             contentAlignment = Alignment.Center,
-        ) { Icon(e.icon, contentDescription = e.label, tint = tint, modifier = Modifier.size(21.dp).scale(scale)) }
+        ) {
+            Icon(e.icon, contentDescription = e.label, tint = tint, modifier = Modifier.size(21.dp).scale(scale))
+            if (e.badge > 0) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(top = 1.dp, end = 6.dp).size(17.dp).clip(CircleShape).background(LibRed),
+                    contentAlignment = Alignment.Center,
+                ) { Text(if (e.badge > 9) "9+" else "${e.badge}", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold) }
+            }
+        }
         Spacer(Modifier.height(3.dp))
         Text(e.label, style = MaterialTheme.typography.labelSmall, color = tint, maxLines = 1)
     }

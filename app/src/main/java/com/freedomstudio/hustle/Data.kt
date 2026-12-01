@@ -175,3 +175,25 @@ object Seed {
             60, "Duala", "This weekend", "Korto S.", "0880000108", "Open"),
     )
 }
+
+/** A 1-to-1 chat between two people about a task, booking or profile. */
+data class Conversation(
+    val id: String,
+    val title: String,
+    val userA: String,
+    val nameA: String,
+    val phoneA: String,
+    val userB: String,
+    val nameB: String,
+    val phoneB: String,
+    val updatedAt: Long,
+)
+
+data class Message(
+    val id: String,
+    val convId: String,
+    val fromId: String,
+    val text: String,
+    val photo: String? = null,
+    val at: Long,
+)

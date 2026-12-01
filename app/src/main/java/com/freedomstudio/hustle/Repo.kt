@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.json.JSONArray
@@ -29,6 +30,12 @@ object Repo {
     val bookings = mutableStateListOf<Booking>()
     val tasks = mutableStateListOf<TaskPost>()
     val earnings = mutableStateListOf<Earning>()
+    val conversations = mutableStateListOf<Conversation>()
+    val messages = mutableStateListOf<Message>()
+    /** key "convId|userId" -> last time that user opened the chat */
+    val lastRead = mutableStateMapOf<String, Long>()
+    /** chats where the other side is "typing" (demo replies) */
+    val typing = mutableStateMapOf<String, Boolean>()
 
     var currentUserId by mutableStateOf<String?>(null)
         private set
@@ -62,6 +69,13 @@ object Repo {
         loadList(p, "bookings", bookings, ::bookingFrom) { }
         loadList(p, "tasks", tasks, ::taskFrom) { tasks.addAll(Seed.tasks) }
         loadList(p, "earnings", earnings, ::earningFrom) { }
+        loadList(p, "conversations", conversations, ::convFrom) { }
+        loadList(p, "messages", messages, ::messageFrom) { }
+        try {
+            val r = JSONObject(p.getString("last_read", "{}") ?: "{}")
+            r.keys().forEach { k -> lastRead[k] = r.getLong(k) }
+        } catch (_: Exception) {
+        }
         if (currentUser == null) currentUserId = null
     }
 
@@ -89,6 +103,9 @@ object Repo {
         e.putString("bookings", JSONArray().also { a -> bookings.forEach { a.put(it.toJson()) } }.toString())
         e.putString("tasks", JSONArray().also { a -> tasks.forEach { a.put(it.toJson()) } }.toString())
         e.putString("earnings", JSONArray().also { a -> earnings.forEach { a.put(it.toJson()) } }.toString())
+        e.putString("conversations", JSONArray().also { a -> conversations.forEach { a.put(it.toJson()) } }.toString())
+        e.putString("messages", JSONArray().also { a -> messages.forEach { a.put(it.toJson()) } }.toString())
+        e.putString("last_read", JSONObject().also { o -> lastRead.forEach { (k, v) -> o.put(k, v) } }.toString())
         e.putString("currency", currency)
         e.putInt("lrd_rate", lrdRate)
         e.putBoolean("onboarded", onboarded)
@@ -420,10 +437,114 @@ object Repo {
         tasks.addAll(Seed.tasks)
         bookings.clear()
         earnings.clear()
+        conversations.clear()
+        messages.clear()
+        lastRead.clear()
         save()
     }
 
+    // ---------------- Chat ----------------
+
+    /** Finds or creates a chat with another person. Returns the conversation id. */
+    fun openChat(otherId: String, otherName: String, otherPhone: String, title: String): String {
+        val me = currentUser ?: return ""
+        val existing = conversations.find {
+            ((it.userA == me.id && it.userB == otherId) || (it.userB == me.id && it.userA == otherId)) && it.title == title
+        }
+        if (existing != null) return existing.id
+        val c = Conversation(
+            id = "c${System.currentTimeMillis()}", title = title,
+            userA = me.id, nameA = me.name, phoneA = me.phone,
+            userB = otherId, nameB = otherName, phoneB = otherPhone,
+            updatedAt = System.currentTimeMillis(),
+        )
+        conversations.add(0, c)
+        save()
+        return c.id
+    }
+
+    fun conversation(id: String): Conversation? = conversations.find { it.id == id }
+    fun myConversations(): List<Conversation> =
+        conversations.filter { it.userA == myId || it.userB == myId }.sortedByDescending { it.updatedAt }
+
+    fun otherName(c: Conversation) = if (c.userA == myId) c.nameB else c.nameA
+    fun otherPhone(c: Conversation) = if (c.userA == myId) c.phoneB else c.phoneA
+    fun otherId(c: Conversation) = if (c.userA == myId) c.userB else c.userA
+    fun otherPhoto(c: Conversation): String? {
+        val oid = otherId(c)
+        return users.find { it.id == oid }?.photo ?: taskers.find { "seed_${it.id}" == oid || it.userId == oid }?.photo
+    }
+
+    fun messagesFor(convId: String): List<Message> = messages.filter { it.convId == convId }.sortedBy { it.at }
+    fun lastMessage(convId: String): Message? = messages.filter { it.convId == convId }.maxByOrNull { it.at }
+
+    fun unread(convId: String): Int {
+        val since = lastRead["$convId|$myId"] ?: 0L
+        return messages.count { it.convId == convId && it.fromId != myId && it.at > since }
+    }
+
+    fun totalUnread(): Int = myConversations().sumOf { unread(it.id) }
+
+    fun markRead(convId: String) {
+        if (myId.isBlank()) return
+        lastRead["$convId|$myId"] = System.currentTimeMillis()
+        save()
+    }
+
+    private val demoReplies = listOf(
+        "Hello! Yes, I'm available 👍🏾",
+        "No problem. Send me the exact location please.",
+        "Okay, that price is fine with me.",
+        "I can come today. What time is good for you?",
+        "Thank you! I'll call you when I'm on the way.",
+        "I'm on my way now 🛵",
+        "All done! Let me know if you need anything else 🙏🏾",
+    )
+
+    fun sendMessage(convId: String, text: String, photo: String? = null) {
+        val c = conversation(convId) ?: return
+        if (text.isBlank() && photo == null) return
+        val now = System.currentTimeMillis()
+        messages.add(Message("m${now}_${messages.size}", convId, myId, text.trim(), photo, now))
+        val i = conversations.indexOfFirst { it.id == convId }
+        if (i >= 0) conversations[i] = c.copy(updatedAt = now)
+        lastRead["$convId|$myId"] = now
+        save()
+        // Demo: people who don't have an account on this phone answer automatically.
+        val other = otherId(c)
+        if (users.none { it.id == other }) {
+            val count = messages.count { it.convId == convId && it.fromId == other }
+            val reply = demoReplies[count % demoReplies.size]
+            val main = Handler(Looper.getMainLooper())
+            main.postDelayed({ typing[convId] = true }, 900)
+            main.postDelayed({
+                typing[convId] = false
+                val t = System.currentTimeMillis()
+                messages.add(Message("m${t}_${messages.size}", convId, other, reply, null, t))
+                val j = conversations.indexOfFirst { it.id == convId }
+                if (j >= 0) conversations[j] = conversations[j].copy(updatedAt = t)
+                save()
+            }, 2600)
+        }
+    }
+
     // ---------------- JSON ----------------
+
+    private fun Conversation.toJson() = JSONObject()
+        .put("id", id).put("title", title).put("ua", userA).put("na", nameA).put("pa", phoneA)
+        .put("ub", userB).put("nb", nameB).put("pb", phoneB).put("at", updatedAt)
+
+    private fun convFrom(o: JSONObject) = Conversation(
+        o.getString("id"), o.getString("title"), o.getString("ua"), o.getString("na"), o.getString("pa"),
+        o.getString("ub"), o.getString("nb"), o.getString("pb"), o.getLong("at"),
+    )
+
+    private fun Message.toJson() = JSONObject()
+        .put("id", id).put("c", convId).put("f", fromId).put("t", text).put("p", photo ?: "").put("at", at)
+
+    private fun messageFrom(o: JSONObject) = Message(
+        o.getString("id"), o.getString("c"), o.getString("f"), o.getString("t"), o.optStr("p"), o.getLong("at"),
+    )
 
     private fun strings(list: List<String>) = JSONArray().also { a -> list.forEach { a.put(it) } }
     private fun stringsFrom(a: JSONArray?): List<String> = if (a == null) emptyList() else (0 until a.length()).map { a.getString(it) }
