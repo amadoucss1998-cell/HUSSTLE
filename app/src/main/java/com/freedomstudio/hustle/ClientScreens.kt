@@ -45,6 +45,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -123,11 +126,16 @@ private fun HomeHero(nav: Nav) {
             .border(1.dp, Brush.linearGradient(listOf(Violet, Pink, Amber)), shape),
     ) {
         Box(Modifier.fillMaxSize().padding(start = 120.dp)) { Hero3D(Modifier.fillMaxSize()) }
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.horizontalGradient(0f to Color(0xE6120A24), 0.55f to Color(0x99120A24), 1f to Color.Transparent),
+            ),
+        )
         Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Column {
                 Text("Wetin you need\ndone today?", style = MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp, lineHeight = 31.sp), color = Color.White)
                 Spacer(Modifier.height(6.dp))
-                Text("Post a task. Get offers\nin minutes.", color = TextMid, style = MaterialTheme.typography.bodyMedium)
+                Text("Post a task. Get offers\nin minutes.", color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyMedium)
             }
             Box(
                 Modifier.bouncy { nav.push(Screen.PostTask) }.clip(RoundedCornerShape(16.dp)).background(Color.White)
@@ -159,7 +167,11 @@ private fun CategoryBento(nav: Nav) {
     }
 }
 
-private fun catBrush(c: Category) = Brush.linearGradient(listOf(Color(c.color), Color(c.color).copy(alpha = 0.35f)))
+private fun catBrush(c: Category) = Brush.linearGradient(listOf(Color(c.color), lerp(Color(c.color), Color.Black, 0.55f)))
+
+/** Dark fade at the bottom of colourful tiles so white text stays readable. */
+private val tileScrim = Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color(0x33000000), 1f to Color(0xB3000000))
+private val textShadow = Shadow(Color(0x99000000), Offset(0f, 2f), 6f)
 
 @Composable
 private fun BigCategoryTile(c: Category, modifier: Modifier, index: Int, onClick: () -> Unit) {
@@ -167,12 +179,12 @@ private fun BigCategoryTile(c: Category, modifier: Modifier, index: Int, onClick
     Box(modifier) {
         StaggerIn(index) {
             Box(
-                Modifier.fillMaxWidth().height(172.dp).bouncy(onClick = onClick).clip(RoundedCornerShape(26.dp)).background(catBrush(c)).padding(16.dp),
+                Modifier.fillMaxWidth().height(172.dp).bouncy(onClick = onClick).clip(RoundedCornerShape(26.dp)).background(catBrush(c)).background(tileScrim).padding(16.dp),
             ) {
                 Text(c.emoji, fontSize = 54.sp, modifier = Modifier.align(Alignment.TopEnd))
                 Column(Modifier.align(Alignment.BottomStart)) {
-                    Text(c.name, style = MaterialTheme.typography.titleLarge, color = Color.White)
-                    Text("$count hustlers", color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelMedium)
+                    Text(c.name, style = MaterialTheme.typography.titleLarge.copy(shadow = textShadow), color = Color.White)
+                    Text("$count hustlers", color = Color.White, style = MaterialTheme.typography.labelMedium.copy(shadow = textShadow))
                 }
             }
         }
@@ -184,12 +196,12 @@ private fun SmallCategoryTile(c: Category, modifier: Modifier, index: Int, onCli
     Box(modifier) {
         StaggerIn(index) {
             Row(
-                Modifier.fillMaxWidth().height(80.dp).bouncy(onClick = onClick).clip(RoundedCornerShape(22.dp)).background(catBrush(c)).padding(14.dp),
+                Modifier.fillMaxWidth().height(80.dp).bouncy(onClick = onClick).clip(RoundedCornerShape(22.dp)).background(catBrush(c)).background(Color(0x33000000)).padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(c.emoji, fontSize = 28.sp)
                 Spacer(Modifier.width(10.dp))
-                Text(c.name, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(c.name, style = MaterialTheme.typography.titleMedium.copy(shadow = textShadow), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

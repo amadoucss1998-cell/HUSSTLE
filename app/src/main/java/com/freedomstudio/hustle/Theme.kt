@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
 // Palette: deep ink background + "sunset" brand gradient + mint for money.
 val Ink = Color(0xFF09090F)
@@ -21,9 +22,9 @@ val Mint = Color(0xFF2DD4BF)
 val Sky = Color(0xFF38BDF8)
 val Rose = Color(0xFFF43F5E)
 val TextHi = Color(0xFFF8F8FC)
-val TextMid = Color(0xB3F8F8FC)
-val TextLo = Color(0x73F8F8FC)
-val Stroke = Color(0x14FFFFFF)
+val TextMid = Color(0xE6FFFFFF)
+val TextLo = Color(0xB8FFFFFF)
+val Stroke = Color(0x24FFFFFF)
 
 val Sunset: Brush get() = Brush.linearGradient(listOf(Violet, Pink, Amber))
 val SunsetV: Brush get() = Brush.verticalGradient(listOf(Violet, Pink))
@@ -49,12 +50,12 @@ private val HustleType = Typography(
     titleLarge = base.titleLarge.copy(fontFamily = Jakarta, fontWeight = FontWeight.Bold),
     titleMedium = base.titleMedium.copy(fontFamily = Jakarta, fontWeight = FontWeight.SemiBold),
     titleSmall = base.titleSmall.copy(fontFamily = Jakarta, fontWeight = FontWeight.SemiBold),
-    bodyLarge = base.bodyLarge.copy(fontFamily = Jakarta),
-    bodyMedium = base.bodyMedium.copy(fontFamily = Jakarta),
-    bodySmall = base.bodySmall.copy(fontFamily = Jakarta),
+    bodyLarge = base.bodyLarge.copy(fontFamily = Jakarta, fontWeight = FontWeight.Medium, fontSize = 17.sp, lineHeight = 25.sp),
+    bodyMedium = base.bodyMedium.copy(fontFamily = Jakarta, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 22.sp),
+    bodySmall = base.bodySmall.copy(fontFamily = Jakarta, fontWeight = FontWeight.Medium, fontSize = 13.5.sp, lineHeight = 19.sp),
     labelLarge = base.labelLarge.copy(fontFamily = Jakarta, fontWeight = FontWeight.SemiBold),
-    labelMedium = base.labelMedium.copy(fontFamily = Jakarta, fontWeight = FontWeight.Medium),
-    labelSmall = base.labelSmall.copy(fontFamily = Jakarta, fontWeight = FontWeight.Medium),
+    labelMedium = base.labelMedium.copy(fontFamily = Jakarta, fontWeight = FontWeight.SemiBold, fontSize = 13.sp),
+    labelSmall = base.labelSmall.copy(fontFamily = Jakarta, fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
 )
 
 @Composable

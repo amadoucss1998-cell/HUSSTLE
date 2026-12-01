@@ -138,7 +138,7 @@ private fun UrgentJobCard(t: TaskPost, onClick: () -> Unit) {
     val cat = Repo.category(t.categoryId)
     Column(
         Modifier.width(230.dp).bouncy(onClick = onClick).clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF4C1D2E), Color(0xFF3B1C0A))))
+            .background(Brush.linearGradient(listOf(Color(0xFF3A1422), Color(0xFF2A1406))))
             .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -147,7 +147,7 @@ private fun UrgentJobCard(t: TaskPost, onClick: () -> Unit) {
         }
         Spacer(Modifier.height(10.dp))
         Text(t.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, color = Color.White)
-        Text("📍 ${t.area}", color = TextMid, style = MaterialTheme.typography.bodySmall)
+        Text("📍 ${t.area}", color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(10.dp))
         Text(Repo.money(t.budget), style = MaterialTheme.typography.headlineSmall, color = Amber)
     }

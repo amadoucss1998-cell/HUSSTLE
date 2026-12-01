@@ -78,6 +78,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -148,7 +149,7 @@ fun GlassCard(
         modifier
             .then(clickMod)
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xFF1C1C30), Color(0xFF14141F))))
+            .background(Brush.verticalGradient(listOf(Color(0xFF1E1E33), Color(0xFF16162A))))
             .border(1.dp, if (highlight) Brush.linearGradient(listOf(Violet, Pink, Amber)) else SolidColor(Stroke), shape)
             .padding(padding),
         content = content,
@@ -166,7 +167,7 @@ fun AnimatedBackdrop(modifier: Modifier = Modifier) {
         val h = size.height
         fun blob(c: Color, x: Float, y: Float, r: Float) {
             drawCircle(
-                brush = Brush.radialGradient(listOf(c.copy(alpha = 0.35f), Color.Transparent), center = Offset(x, y), radius = r),
+                brush = Brush.radialGradient(listOf(c.copy(alpha = 0.16f), Color.Transparent), center = Offset(x, y), radius = r),
                 radius = r, center = Offset(x, y),
             )
         }
@@ -420,10 +421,10 @@ fun Avatar(name: String, size: Dp = 52.dp, photo: String? = null, ring: Boolean 
 fun StatusPill(text: String, color: Color) {
     Text(
         text,
-        color = color,
+        color = lerp(color, Color.White, 0.45f),
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.15f)).padding(horizontal = 10.dp, vertical = 4.dp),
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.22f)).padding(horizontal = 10.dp, vertical = 4.dp),
     )
 }
 
