@@ -1,4 +1,4 @@
-# Hustle: Android app
+# LIBhustle: Android app
 
 A TaskRabbit-style app for Monrovia, Liberia. Post a task and get offers, pick up tasks and earn,
 or book and rate trusted local taskers (plumbers, electricians, cleaners, AC and generator repair,
@@ -22,7 +22,7 @@ Every push to `main` builds the APK on GitHub Actions:
 - Or **Actions** tab → latest run → `Hustle-apk` artifact
 
 If GitHub Actions can't run on your account, use Codemagic instead: sign in at codemagic.io with
-GitHub, add this repo, and start the **Hustle APK** workflow (config in `codemagic.yaml`).
+GitHub, add this repo, and start the **LIBhustle APK** workflow (config in `codemagic.yaml`).
 Download the APK from the build's Artifacts.
 
 On the phone: open the APK and allow "Install unknown apps" if asked.

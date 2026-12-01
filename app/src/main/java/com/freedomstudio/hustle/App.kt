@@ -154,10 +154,12 @@ fun StarLogo(modifier: Modifier = Modifier) {
             close()
         }
         drawCircle(
-            brush = Brush.radialGradient(listOf(Pink.copy(alpha = 0.5f), Color.Transparent), center = Offset(cx, cy), radius = outer * 1.5f),
-            radius = outer * 1.5f, center = Offset(cx, cy),
+            brush = Brush.radialGradient(listOf(LibRed.copy(alpha = 0.45f), Color.Transparent), center = Offset(cx, cy), radius = outer * 1.6f),
+            radius = outer * 1.6f, center = Offset(cx, cy),
         )
-        drawPath(path, Brush.linearGradient(listOf(Violet, Pink, Amber), start = Offset(0f, 0f), end = Offset(size.width, size.height)))
+        drawCircle(FlagBlue, radius = outer * 1.18f, center = Offset(cx, cy))
+        drawCircle(LibRed, radius = outer * 1.18f, center = Offset(cx, cy), style = androidx.compose.ui.graphics.drawscope.Stroke(width = outer * 0.1f))
+        drawPath(path, Color.White)
     }
 }
 
@@ -185,8 +187,11 @@ fun SplashScreen(onDone: () -> Unit) {
             )
             Spacer(Modifier.height(18.dp))
             Column(Modifier.graphicsLayer { alpha = textAlpha.value; translationY = (1f - textAlpha.value) * 30f }, horizontalAlignment = Alignment.CenterHorizontally) {
-                GradientText("HUSTLE", MaterialTheme.typography.displayMedium.copy(letterSpacing = 8.sp))
-                Text("Get it done. Get paid.", color = TextMid, style = MaterialTheme.typography.titleMedium)
+                BrandWordmark(MaterialTheme.typography.displayMedium)
+                Spacer(Modifier.height(8.dp))
+                LiberiaFlag(Modifier.width(66.dp).height(36.dp))
+                Spacer(Modifier.height(10.dp))
+                Text("Get it done. Get paid. 🇱🇷", color = TextMid, style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -211,7 +216,8 @@ fun OnboardingScreen(onDone: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(24.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 StarLogo(Modifier.size(32.dp))
-                Text(" HUSTLE", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(6.dp))
+                Box(Modifier.weight(1f)) { BrandWordmark(MaterialTheme.typography.titleLarge) }
                 Text("Skip", color = TextMid, modifier = Modifier.bouncy(onClick = onDone).padding(8.dp))
             }
             HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
@@ -240,7 +246,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     val w by animateDpAsState(if (i == pager.currentPage) 30.dp else 8.dp, spring(dampingRatio = 0.6f), label = "dot")
                     Box(
                         Modifier.padding(horizontal = 4.dp).height(8.dp).width(w).clip(RoundedCornerShape(50))
-                            .background(if (i == pager.currentPage) Brush.linearGradient(listOf(Violet, Pink)) else Brush.linearGradient(listOf(TextLo, TextLo))),
+                            .background(if (i == pager.currentPage) Brush.linearGradient(listOf(LibBlue, LibRed)) else Brush.linearGradient(listOf(TextLo, TextLo))),
                     )
                 }
             }
@@ -260,10 +266,10 @@ fun FloatingArt(emoji: String) {
     Box(contentAlignment = Alignment.Center) {
         Box(
             Modifier.size(250.dp).graphicsLayer { rotationZ = spin }.clip(CircleShape)
-                .background(Brush.sweepGradient(listOf(Violet, Pink, Amber, Mint, Violet)))
+                .background(Brush.sweepGradient(listOf(LibBlueLight, Color.White, LibRed, LibBlueLight)))
                 .padding(3.dp).clip(CircleShape).background(Ink),
         )
-        Box(Modifier.size(210.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Pink.copy(alpha = 0.35f), Color.Transparent))))
+        Box(Modifier.size(210.dp).clip(CircleShape).background(Brush.radialGradient(listOf(LibRed.copy(alpha = 0.35f), Color.Transparent))))
         Text(emoji, fontSize = 110.sp, modifier = Modifier.graphicsLayer { translationY = y; rotationZ = r })
     }
 }
@@ -302,23 +308,27 @@ fun RoleChoiceScreen(onPick: (String) -> Unit, onLogin: () -> Unit) {
             StaggerIn(0) {
                 Column {
                     Text("Welcome to", color = TextMid, style = MaterialTheme.typography.titleMedium)
-                    GradientText("Hustle", MaterialTheme.typography.displayMedium)
-                    Text("How do you want to use Hustle?", color = TextMid, style = MaterialTheme.typography.bodyLarge)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BrandWordmark(MaterialTheme.typography.displayMedium)
+                        Spacer(Modifier.width(12.dp))
+                        LiberiaFlag(Modifier.width(54.dp).height(30.dp))
+                    }
+                    Text("How do you want to use LIBhustle?", color = TextMid, style = MaterialTheme.typography.bodyLarge)
                 }
             }
             Spacer(Modifier.height(22.dp))
             StaggerIn(1) {
-                RoleCard("🙋🏾", "I need help", "Post tasks, get offers and book trusted hustlers.", listOf(Violet, Pink)) { onPick("client") }
+                RoleCard("🙋🏾", "I need help", "Post tasks, get offers and book trusted hustlers.", listOf(LibBlue, LibRed)) { onPick("client") }
             }
             Spacer(Modifier.height(14.dp))
             StaggerIn(2) {
-                RoleCard("💪🏾", "I want to earn", "Find jobs near you, send offers and get paid.", listOf(Amber, Rose)) { onPick("tasker") }
+                RoleCard("💪🏾", "I want to earn", "Find jobs near you, send offers and get paid.", listOf(LibRed, Color(0xFF9E0B24))) { onPick("tasker") }
             }
             Spacer(Modifier.height(24.dp))
             StaggerIn(3) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     Text("Already have an account? ", color = TextMid)
-                    Text("Log in", color = Pink, fontWeight = FontWeight.Bold, modifier = Modifier.bouncy(onClick = onLogin))
+                    Text("Log in", color = LibRedLight, fontWeight = FontWeight.Bold, modifier = Modifier.bouncy(onClick = onLogin))
                 }
             }
         }
@@ -431,7 +441,7 @@ fun SignUpScreen(role: String, onBack: () -> Unit, onLogin: () -> Unit) {
                 if (isTasker) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(1, 2).forEach { s ->
-                            val c by animateColorAsState(if (step >= s) Pink else Color(0x26FFFFFF), label = "step")
+                            val c by animateColorAsState(if (step >= s) LibRed else Color(0x26FFFFFF), label = "step")
                             Box(Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(50)).background(c))
                         }
                     }
@@ -447,7 +457,7 @@ fun SignUpScreen(role: String, onBack: () -> Unit, onLogin: () -> Unit) {
                                 Box(Modifier.bouncy(onClick = pickPhoto)) {
                                     Avatar(name.ifBlank { "+" }, 84.dp, photo, ring = true)
                                     Box(
-                                        Modifier.align(Alignment.BottomEnd).size(28.dp).clip(CircleShape).background(Pink),
+                                        Modifier.align(Alignment.BottomEnd).size(28.dp).clip(CircleShape).background(LibRed),
                                         contentAlignment = Alignment.Center,
                                     ) { Icon(Icons.Filled.Add, contentDescription = "Add photo", tint = Color.White, modifier = Modifier.size(18.dp)) }
                                 }
@@ -491,7 +501,7 @@ fun SignUpScreen(role: String, onBack: () -> Unit, onLogin: () -> Unit) {
                 }
                 Row(Modifier.fillMaxWidth().padding(bottom = 24.dp), horizontalArrangement = Arrangement.Center) {
                     Text("Have an account? ", color = TextMid)
-                    Text("Log in", color = Pink, fontWeight = FontWeight.Bold, modifier = Modifier.bouncy(onClick = onLogin))
+                    Text("Log in", color = LibRedLight, fontWeight = FontWeight.Bold, modifier = Modifier.bouncy(onClick = onLogin))
                 }
             }
         }
@@ -606,7 +616,7 @@ private fun FloatingNavBar(entries: List<NavEntry>, selected: Int, onSelect: (In
     val shape = RoundedCornerShape(28.dp)
     Box(modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp)) {
         Row(
-            Modifier.fillMaxWidth().height(72.dp).clip(shape).background(Color(0xF0141422)).border(1.dp, Stroke, shape).padding(horizontal = 6.dp),
+            Modifier.fillMaxWidth().height(72.dp).clip(shape).background(Color(0xF20A1534)).border(1.dp, Stroke, shape).padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceAround,
         ) {
@@ -626,7 +636,7 @@ private fun NavItem(e: NavEntry, selected: Boolean, onClick: () -> Unit) {
     Column(Modifier.bouncy(onClick = onClick).padding(horizontal = 4.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier.size(width = 50.dp, height = 32.dp).clip(RoundedCornerShape(12.dp))
-                .background(Brush.linearGradient(listOf(Violet.copy(alpha = 0.9f * bg), Pink.copy(alpha = 0.9f * bg)))),
+                .background(Brush.linearGradient(listOf(LibBlue.copy(alpha = 0.9f * bg), LibRed.copy(alpha = 0.9f * bg)))),
             contentAlignment = Alignment.Center,
         ) { Icon(e.icon, contentDescription = e.label, tint = tint, modifier = Modifier.size(21.dp).scale(scale)) }
         Spacer(Modifier.height(3.dp))
@@ -639,9 +649,9 @@ private fun CenterAction(onClick: () -> Unit) {
     val t = rememberInfiniteTransition(label = "center")
     val pulse by t.animateFloat(1f, 1.25f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "pulse")
     Box(Modifier.size(62.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(54.dp).scale(pulse).clip(CircleShape).background(Pink.copy(alpha = 0.25f)))
+        Box(Modifier.size(54.dp).scale(pulse).clip(CircleShape).background(LibRed.copy(alpha = 0.25f)))
         Box(
-            Modifier.size(54.dp).bouncy(onClick = onClick).clip(CircleShape).background(Brush.linearGradient(listOf(Violet, Pink, Amber))),
+            Modifier.size(54.dp).bouncy(onClick = onClick).clip(CircleShape).background(Brush.linearGradient(listOf(LibBlue, LibRed, LibBlue))),
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Filled.Add, contentDescription = "Post a task", tint = Color.White, modifier = Modifier.size(28.dp)) }
     }

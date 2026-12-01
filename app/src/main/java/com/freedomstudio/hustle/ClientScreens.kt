@@ -70,7 +70,11 @@ fun ClientHome(nav: Nav, onTab: (Int) -> Unit) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("${greeting()},", color = TextMid, style = MaterialTheme.typography.bodyLarge)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        LiberiaFlag(Modifier.width(26.dp).height(15.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("${greeting()},", color = TextMid, style = MaterialTheme.typography.bodyLarge)
+                    }
                     Text("$first 👋🏾", style = MaterialTheme.typography.headlineMedium)
                 }
                 CurrencyToggle()
@@ -111,7 +115,7 @@ fun ClientHome(nav: Nav, onTab: (Int) -> Unit) {
                 item { SectionHeader("Your tasks", "View all") { onTab(1) } }
                 items(myOpen.take(2), key = { "mt" + it.id }) { t -> TaskCard(t) { nav.push(Screen.TaskDetail(t.id)) } }
             }
-            item { SectionHeader("How Hustle works") }
+            item { SectionHeader("How LIBhustle works") }
             item { HowItWorks() }
         }
     }
@@ -122,15 +126,16 @@ private fun HomeHero(nav: Nav) {
     val shape = RoundedCornerShape(30.dp)
     Box(
         Modifier.fillMaxWidth().height(230.dp).clip(shape)
-            .background(Brush.linearGradient(listOf(Color(0xFF2A1458), Color(0xFF4A1442), Color(0xFF3A2208))))
-            .border(1.dp, Brush.linearGradient(listOf(Violet, Pink, Amber)), shape),
+            .background(Brush.linearGradient(listOf(FlagBlue, Color(0xFF0B1E5C), Color(0xFF6A0A1F))))
+            .border(1.dp, Brush.linearGradient(listOf(LibBlue, LibRed, LibBlue)), shape),
     ) {
         Box(Modifier.fillMaxSize().padding(start = 120.dp)) { Hero3D(Modifier.fillMaxSize()) }
         Box(
             Modifier.fillMaxSize().background(
-                Brush.horizontalGradient(0f to Color(0xE6120A24), 0.55f to Color(0x99120A24), 1f to Color.Transparent),
+                Brush.horizontalGradient(0f to Color(0xE6001A4A), 0.55f to Color(0x99001A4A), 1f to Color.Transparent),
             ),
         )
+        FlagStripes(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(5.dp))
         Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Column {
                 Text("Wetin you need\ndone today?", style = MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp, lineHeight = 31.sp), color = Color.White)
@@ -237,7 +242,7 @@ private fun HowItWorks() {
     GlassCard(Modifier.fillMaxWidth()) {
         steps.forEachIndexed { i, (e, t, d) ->
             Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(Violet, Pink))), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(LibBlue, LibRed))), contentAlignment = Alignment.Center) {
                     Text(e, fontSize = 22.sp)
                 }
                 Spacer(Modifier.width(14.dp))
@@ -524,7 +529,7 @@ fun BookScreen(taskerId: String, nav: Nav) {
             }
             HustleField(
                 address, { address = it }, "Address / landmark", placeholder = "e.g. 15th Street Sinkor, behind the gas station",
-                leading = { Icon(Icons.Filled.LocationOn, contentDescription = null, tint = Pink) },
+                leading = { Icon(Icons.Filled.LocationOn, contentDescription = null, tint = LibRed) },
             )
             FieldLabel("Payment")
             ChipRow(listOf("Cash", "Orange Money", "MTN MoMo"), payment) { payment = it }
@@ -614,7 +619,7 @@ fun BookingCard(b: Booking, nav: Nav, onRate: () -> Unit) {
     val phone = Repo.tasker(b.taskerId)?.phone
     GlassCard(Modifier.fillMaxWidth(), onClick = { nav.push(Screen.TaskerProfile(b.taskerId)) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${cat.emoji} ${cat.name}", color = Pink, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+            Text("${cat.emoji} ${cat.name}", color = LibRedLight, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
             StatusPill(b.status, statusColor(b.status))
         }
         Spacer(Modifier.height(6.dp))
@@ -664,7 +669,7 @@ fun RateDialog(name: String, onDismiss: () -> Unit, onSubmit: (Int, String) -> U
                 HustleField(comment, { comment = it }, "Comment (optional)", singleLine = false)
             }
         },
-        confirmButton = { TextButton(onClick = { onSubmit(stars, comment.trim()) }) { Text("Submit", color = Pink) } },
+        confirmButton = { TextButton(onClick = { onSubmit(stars, comment.trim()) }) { Text("Submit", color = LibRedLight) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Later", color = TextMid) } },
     )
 }

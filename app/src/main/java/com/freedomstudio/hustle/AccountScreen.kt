@@ -63,7 +63,7 @@ fun AccountTab(nav: Nav) {
                 Box(Modifier.bouncy(onClick = pickPhoto)) {
                     Avatar(user.name, 84.dp, user.photo, ring = true)
                     Box(
-                        Modifier.align(Alignment.BottomEnd).size(28.dp).clip(CircleShape).background(Pink),
+                        Modifier.align(Alignment.BottomEnd).size(28.dp).clip(CircleShape).background(LibRed),
                         contentAlignment = Alignment.Center,
                     ) { Icon(Icons.Filled.Edit, contentDescription = "Change photo", tint = Color.White, modifier = Modifier.size(15.dp)) }
                 }
@@ -77,7 +77,7 @@ fun AccountTab(nav: Nav) {
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.clip(RoundedCornerShape(50))
-                            .background(Brush.linearGradient(if (isTasker) listOf(Amber, Rose) else listOf(Violet, Pink)))
+                            .background(Brush.linearGradient(if (isTasker) listOf(LibRed, Color(0xFF9E0B24)) else listOf(LibBlue, LibRed)))
                             .padding(horizontal = 12.dp, vertical = 5.dp),
                     )
                 }
@@ -102,7 +102,7 @@ fun AccountTab(nav: Nav) {
                         color = TextMid, style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                Text("⇄", color = Pink, fontSize = 24.sp)
+                Text("⇄", color = LibRedLight, fontSize = 24.sp)
             }
         }
 
@@ -127,7 +127,7 @@ fun AccountTab(nav: Nav) {
         }
 
         SettingsGroup {
-            SettingRow("ℹ️", "About Hustle", "Version 2.0 · Built by Freedom Studio") { dialog = "about" }
+            SettingRow("ℹ️", "About LIBhustle", "Version 2.1 · Built by Freedom Studio") { dialog = "about" }
             SettingRow("🔄", "Reset demo data", "Restore sample jobs and hustlers") { dialog = "reset" }
             SettingRow("🚪", "Log out", "You can log back in with your PIN", danger = true) { dialog = "logout" }
         }
@@ -151,9 +151,9 @@ fun AccountTab(nav: Nav) {
                 HustleField(rateDraft, { v -> rateDraft = v.filter { c -> c.isDigit() }.take(4) }, "L$ per US$1", keyboard = KeyboardType.Number)
             }
         }
-        "about" -> SimpleDialog(title = "About Hustle", confirm = "Close", onConfirm = { dialog = null }, onDismiss = { dialog = null }) {
+        "about" -> SimpleDialog(title = "About LIBhustle", confirm = "Close", onConfirm = { dialog = null }, onDismiss = { dialog = null }) {
             Text(
-                "Hustle connects people in Liberia who need things done with local hustlers who want to earn.\n\n" +
+                "LIBhustle connects people in Liberia who need things done with local hustlers who want to earn.\n\n" +
                     "This version stores accounts and data on this phone. A cloud backend can be added so everyone sees the same jobs in real time.",
                 color = TextMid,
             )
@@ -203,7 +203,7 @@ private fun SimpleDialog(title: String, confirm: String, onConfirm: () -> Unit, 
         containerColor = Ink3,
         title = { Text(title) },
         text = body,
-        confirmButton = { TextButton(onClick = onConfirm) { Text(confirm, color = Pink) } },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(confirm, color = LibRedLight) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = TextMid) } },
     )
 }

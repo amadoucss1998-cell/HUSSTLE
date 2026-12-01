@@ -23,11 +23,11 @@
   var camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 100);
   camera.position.set(0, 0, 9);
 
-  // --- Lights: violet, pink and amber to match the app's sunset gradient
+  // --- Lights: Liberian flag blue, red and white
   scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-  var l1 = new THREE.PointLight(0x8b5cf6, 60, 30); l1.position.set(-4, 3, 5); scene.add(l1);
-  var l2 = new THREE.PointLight(0xec4899, 60, 30); l2.position.set(4, -2, 5); scene.add(l2);
-  var l3 = new THREE.PointLight(0xf59e0b, 40, 30); l3.position.set(0, 4, -3); scene.add(l3);
+  var l1 = new THREE.PointLight(0x2050ff, 70, 30); l1.position.set(-4, 3, 5); scene.add(l1);
+  var l2 = new THREE.PointLight(0xbf0a30, 70, 30); l2.position.set(4, -2, 5); scene.add(l2);
+  var l3 = new THREE.PointLight(0xffffff, 40, 30); l3.position.set(0, 4, -3); scene.add(l3);
 
   // --- The lone star (Liberia), extruded and bevelled
   function starShape(outer, inner) {
@@ -47,7 +47,7 @@
   geo.center();
   var mat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, metalness: 0.55, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08,
-    emissive: 0x3b1470, emissiveIntensity: 0.35
+    emissive: 0x0b1e5c, emissiveIntensity: 0.3
   });
   var star = new THREE.Mesh(geo, mat);
   var group = new THREE.Group();
@@ -59,8 +59,8 @@
     var c = document.createElement('canvas'); c.width = c.height = 256;
     var g = c.getContext('2d');
     var grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    grd.addColorStop(0, 'rgba(236,72,153,0.85)');
-    grd.addColorStop(0.35, 'rgba(139,92,246,0.45)');
+    grd.addColorStop(0, 'rgba(225,29,60,0.85)');
+    grd.addColorStop(0.35, 'rgba(29,78,216,0.5)');
     grd.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
     var t = new THREE.CanvasTexture(c);
@@ -72,7 +72,7 @@
   scene.add(glow);
 
   // --- Orbiting "tool" orbs
-  var orbColors = [0x8b5cf6, 0xec4899, 0xf59e0b, 0x2dd4bf, 0x38bdf8];
+  var orbColors = [0xbf0a30, 0xffffff, 0x1d4ed8, 0xe11d3c, 0xffffff];
   var orbs = [];
   for (var i = 0; i < 5; i++) {
     var m = new THREE.Mesh(
@@ -85,7 +85,7 @@
 
   // --- Particle field
   var N = 420, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
-  var palette = [new THREE.Color(0x8b5cf6), new THREE.Color(0xec4899), new THREE.Color(0xf59e0b), new THREE.Color(0xffffff)];
+  var palette = [new THREE.Color(0xe11d3c), new THREE.Color(0xffffff), new THREE.Color(0x3b6bff), new THREE.Color(0xffffff)];
   for (var k = 0; k < N; k++) {
     var rr = 3 + Math.random() * 5, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
     pos[k * 3] = rr * Math.sin(ph) * Math.cos(th);

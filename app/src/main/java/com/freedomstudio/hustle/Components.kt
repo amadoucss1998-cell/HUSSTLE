@@ -149,8 +149,8 @@ fun GlassCard(
         modifier
             .then(clickMod)
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xFF1E1E33), Color(0xFF16162A))))
-            .border(1.dp, if (highlight) Brush.linearGradient(listOf(Violet, Pink, Amber)) else SolidColor(Stroke), shape)
+            .background(Brush.verticalGradient(listOf(Color(0xFF0F1E48), Color(0xFF0A1636))))
+            .border(1.dp, if (highlight) Brush.linearGradient(listOf(LibBlue, LibRed, LibBlue)) else SolidColor(Stroke), shape)
             .padding(padding),
         content = content,
     )
@@ -171,9 +171,9 @@ fun AnimatedBackdrop(modifier: Modifier = Modifier) {
                 radius = r, center = Offset(x, y),
             )
         }
-        blob(Violet, w * (0.15f + 0.25f * a), h * (0.12f + 0.08f * b), w * 0.75f)
-        blob(Pink, w * (0.95f - 0.3f * b), h * (0.30f + 0.10f * a), w * 0.65f)
-        blob(Amber, w * (0.30f + 0.4f * b), h * (0.85f - 0.1f * a), w * 0.6f)
+        blob(LibBlue, w * (0.15f + 0.25f * a), h * (0.12f + 0.08f * b), w * 0.75f)
+        blob(LibRed, w * (0.95f - 0.3f * b), h * (0.30f + 0.10f * a), w * 0.65f)
+        blob(LibBlueLight, w * (0.30f + 0.4f * b), h * (0.85f - 0.1f * a), w * 0.6f)
     }
 }
 
@@ -184,7 +184,7 @@ fun GradientButton(
     text: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: List<Color> = listOf(Violet, Pink, Amber),
+    colors: List<Color> = listOf(LibBlue, LibRed, LibBlue),
     height: Dp = 56.dp,
     onClick: () -> Unit,
 ) {
@@ -192,7 +192,7 @@ fun GradientButton(
     val shift by t.animateFloat(0f, 900f, infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Reverse), label = "shift")
     val shape = RoundedCornerShape(18.dp)
     val brush = if (enabled) Brush.linearGradient(colors, start = Offset(shift - 600f, 0f), end = Offset(shift + 300f, 300f))
-    else SolidColor(Color(0xFF26263A))
+    else SolidColor(Color(0xFF1A2A5A))
     Box(
         modifier
             .height(height)
@@ -259,15 +259,32 @@ fun SectionHeader(title: String, action: String? = null, onAction: () -> Unit = 
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
         if (action != null) {
-            Text(action, color = Pink, style = MaterialTheme.typography.labelLarge, modifier = Modifier.bouncy(onClick = onAction).padding(6.dp))
+            Text(action, color = LibRedLight, style = MaterialTheme.typography.labelLarge, modifier = Modifier.bouncy(onClick = onAction).padding(6.dp))
         }
     }
+}
+
+/** "LIB" in flag red + "hustle" in white. */
+@Composable
+fun BrandWordmark(style: androidx.compose.ui.text.TextStyle, modifier: Modifier = Modifier) {
+    Text(
+        androidx.compose.ui.text.buildAnnotatedString {
+            pushStyle(androidx.compose.ui.text.SpanStyle(color = LibRedLight, fontWeight = FontWeight.ExtraBold))
+            append("LIB")
+            pop()
+            pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White, fontWeight = FontWeight.ExtraBold))
+            append("hustle")
+            pop()
+        },
+        style = style,
+        modifier = modifier,
+    )
 }
 
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 @Composable
 fun GradientText(text: String, style: androidx.compose.ui.text.TextStyle, modifier: Modifier = Modifier) {
-    Text(text, style = style.copy(brush = Brush.linearGradient(listOf(Violet, Pink, Amber))), modifier = modifier)
+    Text(text, style = style.copy(brush = Brush.linearGradient(listOf(LibRedLight, Color.White, LibBlueLight))), modifier = modifier)
 }
 
 // ---------- Chips & selectors ----------
@@ -304,7 +321,7 @@ fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
         val x by animateDpAsState(itemW * selected, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMediumLow), label = "seg")
         Box(
             Modifier.offset(x = x).width(itemW).fillMaxHeight().clip(RoundedCornerShape(14.dp))
-                .background(Brush.linearGradient(listOf(Violet, Pink))),
+                .background(Brush.linearGradient(listOf(LibBlue, LibRed))),
         )
         Row(Modifier.fillMaxSize()) {
             options.forEachIndexed { i, o ->
@@ -379,11 +396,11 @@ fun HustleField(
         },
         leadingIcon = leading,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Pink,
+            focusedBorderColor = LibRed,
             unfocusedBorderColor = Color(0x26FFFFFF),
-            focusedLabelColor = Pink,
+            focusedLabelColor = LibRed,
             unfocusedLabelColor = TextLo,
-            cursorColor = Pink,
+            cursorColor = LibRed,
             focusedContainerColor = Color(0x0AFFFFFF),
             unfocusedContainerColor = Color(0x0AFFFFFF),
         ),
@@ -398,8 +415,8 @@ fun FieldLabel(text: String) {
 // ---------- People ----------
 
 private val avatarGradients = listOf(
-    listOf(Violet, Pink), listOf(Pink, Amber), listOf(Sky, Violet), listOf(Mint, Sky),
-    listOf(Amber, Rose), listOf(Color(0xFF6366F1), Mint),
+    listOf(LibBlue, LibRed), listOf(LibRed, Amber), listOf(Sky, LibBlue), listOf(Mint, Sky),
+    listOf(LibRed, Color(0xFF9E0B24)), listOf(Color(0xFF6366F1), Mint),
 )
 
 @Composable
@@ -407,7 +424,7 @@ fun Avatar(name: String, size: Dp = 52.dp, photo: String? = null, ring: Boolean 
     val img = rememberPhoto(photo)
     val initials = name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }.ifBlank { "?" }
     val grad = avatarGradients[(name.hashCode() and 0x7fffffff) % avatarGradients.size]
-    val ringMod = if (ring) Modifier.border(2.5.dp, Brush.linearGradient(listOf(Violet, Pink, Amber)), CircleShape).padding(4.dp) else Modifier
+    val ringMod = if (ring) Modifier.border(2.5.dp, Brush.linearGradient(listOf(LibBlue, LibRed, LibBlue)), CircleShape).padding(4.dp) else Modifier
     Box(Modifier.size(size).then(ringMod).clip(CircleShape).background(Brush.linearGradient(grad)), contentAlignment = Alignment.Center) {
         if (img != null) {
             Image(img, contentDescription = name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -431,7 +448,7 @@ fun StatusPill(text: String, color: Color) {
 fun statusColor(status: String): Color = when (status) {
     "Confirmed", "Open" -> Mint
     "Assigned" -> Sky
-    "Completed", "Done" -> Violet
+    "Completed", "Done" -> LibBlue
     else -> Rose
 }
 
@@ -481,7 +498,7 @@ fun ScoreRing(score: Int, size: Dp = 150.dp) {
                 topLeft = Offset(inset, inset), size = arcSize, style = DrawStroke(stroke, cap = StrokeCap.Round),
             )
             drawArc(
-                brush = Brush.sweepGradient(listOf(Violet, Pink, Amber, Mint, Violet)),
+                brush = Brush.sweepGradient(listOf(LibBlueLight, Color.White, LibRed, LibBlueLight)),
                 startAngle = -90f, sweepAngle = 360f * anim.value, useCenter = false,
                 topLeft = Offset(inset, inset), size = arcSize, style = DrawStroke(stroke, cap = StrokeCap.Round),
             )
@@ -499,7 +516,7 @@ private class ConfettiPiece(val x: Float, val y: Float, val speed: Float, val dr
 
 @Composable
 fun Confetti(modifier: Modifier = Modifier) {
-    val colors = listOf(Violet, Pink, Amber, Mint, Sky, Color.White)
+    val colors = listOf(LibBlue, LibRed, Amber, Mint, Sky, Color.White)
     val pieces = remember {
         List(110) {
             ConfettiPiece(
@@ -585,11 +602,11 @@ fun PhotoPickerRow(photos: List<String>, max: Int = 4, onChange: (List<String>) 
                         }
                         .clip(RoundedCornerShape(18.dp))
                         .background(Color(0x0FFFFFFF))
-                        .border(1.5.dp, Brush.linearGradient(listOf(Violet, Pink)), RoundedCornerShape(18.dp)),
+                        .border(1.5.dp, Brush.linearGradient(listOf(LibBlue, LibRed)), RoundedCornerShape(18.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Filled.Add, contentDescription = null, tint = Pink)
+                        Icon(Icons.Filled.Add, contentDescription = null, tint = LibRed)
                         Text("Add photo", style = MaterialTheme.typography.labelSmall, color = TextMid)
                     }
                 }
@@ -676,5 +693,69 @@ fun openWhatsApp(ctx: Context, phone: String) {
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$intl")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (e: Exception) {
         Toast.makeText(ctx, "WhatsApp not available", Toast.LENGTH_SHORT).show()
+    }
+}
+
+// ---------- Liberia flag ----------
+
+/** The Liberian flag drawn natively: 11 red/white stripes, blue canton, white lone star. */
+@Composable
+fun LiberiaFlag(modifier: Modifier = Modifier, wave: Boolean = true) {
+    val t = rememberInfiniteTransition(label = "flag")
+    val phase by t.animateFloat(0f, (2 * Math.PI).toFloat(), infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "phase")
+    Canvas(modifier.clip(RoundedCornerShape(4.dp))) {
+        val w = size.width
+        val h = size.height
+        val stripeH = h / 11f
+        val cols = 24
+        val colW = w / cols
+        for (c in 0 until cols) {
+            val x = c * colW
+            val dy = if (wave) (kotlin.math.sin(phase + c * 0.35f) * h * 0.035f) else 0f
+            for (i in 0 until 11) {
+                drawRect(
+                    color = if (i % 2 == 0) FlagRed else Color.White,
+                    topLeft = Offset(x, i * stripeH + dy),
+                    size = Size(colW + 1f, stripeH + 0.5f),
+                )
+            }
+            val cantonW = stripeH * 5
+            if (x < cantonW) {
+                drawRect(FlagBlue, topLeft = Offset(x, dy), size = Size(minOf(colW + 1f, cantonW - x), stripeH * 5))
+            }
+            // soft shading for the wave
+            val shade = (kotlin.math.sin(phase + c * 0.35f) * 0.12f)
+            drawRect(
+                color = if (shade > 0) Color.White.copy(alpha = shade) else Color.Black.copy(alpha = -shade),
+                topLeft = Offset(x, dy), size = Size(colW + 1f, h),
+            )
+        }
+        // star in the canton
+        val cs = stripeH * 5
+        val cx = cs / 2
+        val cy = cs / 2
+        val outer = cs * 0.36f
+        val inner = outer * 0.4f
+        val path = androidx.compose.ui.graphics.Path()
+        for (i in 0 until 10) {
+            val r = if (i % 2 == 0) outer else inner
+            val a = -Math.PI / 2 + i * Math.PI / 5
+            val px = cx + (kotlin.math.cos(a) * r).toFloat()
+            val py = cy + (kotlin.math.sin(a) * r).toFloat()
+            if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+        }
+        path.close()
+        drawPath(path, Color.White)
+    }
+}
+
+/** Thin red-and-white stripe bar, used as an accent. */
+@Composable
+fun FlagStripes(modifier: Modifier = Modifier, stripes: Int = 11) {
+    Canvas(modifier) {
+        val sw = size.width / stripes
+        for (i in 0 until stripes) {
+            drawRect(if (i % 2 == 0) FlagRed else Color.White, topLeft = Offset(i * sw, 0f), size = Size(sw + 0.5f, size.height))
+        }
     }
 }

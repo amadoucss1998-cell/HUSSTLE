@@ -178,7 +178,7 @@ fun UrgentToggle(on: Boolean, onChange: (Boolean) -> Unit) {
 @Composable
 fun HustleSwitch(on: Boolean) {
     val x by animateDpAsState(if (on) 22.dp else 0.dp, spring(dampingRatio = Spring.DampingRatioMediumBouncy), label = "sw")
-    val track by animateColorAsState(if (on) Pink else Color(0x33FFFFFF), label = "track")
+    val track by animateColorAsState(if (on) LibRed else Color(0x33FFFFFF), label = "track")
     Box(Modifier.width(52.dp).height(30.dp).clip(RoundedCornerShape(50)).background(track).padding(3.dp)) {
         Box(Modifier.offset(x = x).size(24.dp).clip(CircleShape).background(Color.White))
     }
@@ -263,7 +263,7 @@ fun TaskDetailScreen(taskId: String, nav: Nav) {
                 item {
                     GlassCard(Modifier.fillMaxWidth(), highlight = t.urgent && t.status == "Open") {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${cat.emoji} ${cat.name}", color = Pink, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                            Text("${cat.emoji} ${cat.name}", color = LibRedLight, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                             if (t.urgent && t.status == "Open") {
                                 UrgentBadge()
                                 Spacer(Modifier.width(8.dp))
@@ -425,7 +425,7 @@ fun OfferDialog(t: TaskPost, existing: Offer?, onDismiss: () -> Unit, onSend: (I
             }
         },
         confirmButton = {
-            TextButton(enabled = amount > 0, onClick = { onSend(Repo.toUsd(amount), message.trim()) }) { Text("Send offer", color = Pink) }
+            TextButton(enabled = amount > 0, onClick = { onSend(Repo.toUsd(amount), message.trim()) }) { Text("Send offer", color = LibRedLight) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = TextMid) } },
     )

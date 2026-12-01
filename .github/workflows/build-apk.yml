@@ -25,17 +25,17 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk Hustle.apk
+        run: cp app/build/outputs/apk/release/app-release.apk LIBhustle.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Hustle-apk
-          path: Hustle.apk
+          name: LIBhustle.apk
+          path: LIBhustle.apk
 
       - name: Publish to Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Hustle build ${{ github.run_number }}
-          body: Download Hustle.apk below and open it on your Android phone to install.
-          files: Hustle.apk
+          name: LIBhustle build ${{ github.run_number }}
+          body: Download LIBhustle.apk below and open it on your Android phone to install.
+          files: LIBhustle.apk

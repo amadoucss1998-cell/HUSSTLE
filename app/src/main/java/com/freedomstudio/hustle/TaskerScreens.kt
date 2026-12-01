@@ -72,7 +72,11 @@ fun JobsTab(nav: Nav) {
         item {
             Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("${greeting()},", color = TextMid)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        LiberiaFlag(Modifier.width(26.dp).height(15.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("${greeting()},", color = TextMid)
+                    }
                     Text("${user?.name?.substringBefore(' ').orEmpty()} 💪🏾", style = MaterialTheme.typography.headlineMedium)
                 }
                 CurrencyToggle()
@@ -138,7 +142,7 @@ private fun UrgentJobCard(t: TaskPost, onClick: () -> Unit) {
     val cat = Repo.category(t.categoryId)
     Column(
         Modifier.width(230.dp).bouncy(onClick = onClick).clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF3A1422), Color(0xFF2A1406))))
+            .background(Brush.linearGradient(listOf(Color(0xFF6A0A1F), Color(0xFF2A0610))))
             .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -231,7 +235,7 @@ fun EarningsTab(nav: Nav) {
         item {
             Box(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFF064E3B), Color(0xFF0E7490), Color(0xFF312E81))))
+                    .background(Brush.linearGradient(listOf(FlagBlue, Color(0xFF0B3D91), Color(0xFF7A0A22))))
                     .padding(22.dp),
             ) {
                 Column {
@@ -282,7 +286,7 @@ fun EarningsTab(nav: Nav) {
                     StaggerIn(i) {
                         Column(
                             Modifier.width(100.dp).clip(RoundedCornerShape(20.dp))
-                                .background(if (unlocked) Brush.linearGradient(listOf(Violet.copy(alpha = 0.35f), Pink.copy(alpha = 0.25f))) else Brush.linearGradient(listOf(Color(0x0DFFFFFF), Color(0x0DFFFFFF))))
+                                .background(if (unlocked) Brush.linearGradient(listOf(LibBlue.copy(alpha = 0.35f), LibRed.copy(alpha = 0.25f))) else Brush.linearGradient(listOf(Color(0x0DFFFFFF), Color(0x0DFFFFFF))))
                                 .padding(vertical = 14.dp)
                                 .graphicsLayer { alpha = if (unlocked) 1f else 0.45f },
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -332,7 +336,7 @@ private fun WeekBars(week: List<Pair<String, Int>>) {
             Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
                 Box(
                     Modifier.fillMaxWidth().weight(1f, fill = false).fillMaxHeight(frac * 0.82f).clip(RoundedCornerShape(8.dp))
-                        .background(if (i == week.lastIndex) Brush.verticalGradient(listOf(Amber, Pink)) else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.7f), Color.White.copy(alpha = 0.25f)))),
+                        .background(if (i == week.lastIndex) Brush.verticalGradient(listOf(LibRedLight, LibRed)) else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.7f), Color.White.copy(alpha = 0.25f)))),
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(day.take(1), color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)

@@ -1,16 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Five-point "lone star" with the sunset gradient -->
-    <path android:pathData="M54,27 L60.6,46.4 L81,46.6 L64.6,58.7 L70.7,78.3 L54,66.4 L37.3,78.3 L43.4,58.7 L27,46.6 L47.4,46.4 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear"
-                android:startX="27" android:startY="27" android:endX="81" android:endY="81">
-                <item android:offset="0" android:color="#FF8B5CF6" />
-                <item android:offset="0.5" android:color="#FFEC4899" />
-                <item android:offset="1" android:color="#FFF59E0B" />
-            </gradient>
-        </aapt:attr>
-    </path>
+    <!-- Red ring and white lone star on flag blue (Liberia) -->
+    <path android:fillColor="#00000000" android:strokeColor="#BF0A30" android:strokeWidth="4"
+        android:pathData="M54,22 A32,32 0 1,1 53.99,22 Z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,30 L59.6,46.3 L76.8,46.6 L63.1,57 L68.1,73.5 L54,63.7 L39.9,73.5 L44.9,57 L31.2,46.6 L48.4,46.3 Z" />
 </vector>

@@ -216,7 +216,7 @@ object Repo {
             val t = Tasker(
                 id = "tk${System.currentTimeMillis()}", name = u.name, categoryId = categoryId, area = area,
                 rate = rateUsd, rating = 0.0, jobs = 0,
-                bio = bio.ifBlank { "New on Hustle and ready to work." },
+                bio = bio.ifBlank { "New on LIBhustle and ready to work." },
                 phone = u.phone, verified = false, userId = u.id, photo = u.photo,
             )
             taskers.add(0, t)
