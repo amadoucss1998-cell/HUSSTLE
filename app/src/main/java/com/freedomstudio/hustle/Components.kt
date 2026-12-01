@@ -291,8 +291,8 @@ fun GradientText(text: String, style: androidx.compose.ui.text.TextStyle, modifi
 
 @Composable
 fun HChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    val bg by animateColorAsState(if (selected) Color.White else Color(0x12FFFFFF), tween(250), label = "chipbg")
-    val fg by animateColorAsState(if (selected) Ink else TextMid, tween(250), label = "chipfg")
+    val bg by animateColorAsState(if (selected) LibRed else Color(0x12FFFFFF), tween(250), label = "chipbg")
+    val fg by animateColorAsState(if (selected) Color.White else TextMid, tween(250), label = "chipfg")
     Box(
         Modifier
             .bouncy(onClick = onClick)
@@ -346,10 +346,10 @@ fun CurrencyToggle() {
         Modifier.bouncy { Repo.toggleCurrency() }.clip(shape).background(Color(0x14FFFFFF)).border(1.dp, Stroke, shape).padding(3.dp),
     ) {
         listOf("L$" to lrd, "US$" to !lrd).forEach { (label, on) ->
-            val bg by animateColorAsState(if (on) Mint else Color.Transparent, tween(250), label = "cur")
+            val bg by animateColorAsState(if (on) LibRed else Color.Transparent, tween(250), label = "cur")
             Text(
                 label,
-                color = if (on) Ink else TextMid,
+                color = if (on) Color.White else TextMid,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.clip(shape).background(bg).padding(horizontal = 10.dp, vertical = 5.dp),

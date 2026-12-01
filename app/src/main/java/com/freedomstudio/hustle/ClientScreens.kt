@@ -143,9 +143,9 @@ private fun HomeHero(nav: Nav) {
                 Text("Post a task. Get offers\nin minutes.", color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyMedium)
             }
             Box(
-                Modifier.bouncy { nav.push(Screen.PostTask) }.clip(RoundedCornerShape(16.dp)).background(Color.White)
+                Modifier.bouncy { nav.push(Screen.PostTask) }.clip(RoundedCornerShape(16.dp)).background(LibRed)
                     .padding(horizontal = 18.dp, vertical = 12.dp),
-            ) { Text("📣  Post a task", color = Ink, fontWeight = FontWeight.ExtraBold) }
+            ) { Text("📣  Post a task", color = Color.White, fontWeight = FontWeight.ExtraBold) }
         }
     }
 }

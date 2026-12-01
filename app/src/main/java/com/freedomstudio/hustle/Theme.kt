@@ -1,6 +1,8 @@
 package com.freedomstudio.hustle
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -79,6 +81,8 @@ fun HustleTheme(content: @Composable () -> Unit) {
             error = Rose, onError = Color.White,
         ),
         typography = HustleType,
-        content = content,
-    )
+    ) {
+        // Default text colour is white everywhere (without this, plain Text() renders black on the dark background).
+        CompositionLocalProvider(LocalContentColor provides TextHi, content = content)
+    }
 }
